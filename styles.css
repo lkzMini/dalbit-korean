@@ -329,3 +329,6 @@ a.secondary-button { display: inline-flex; align-items: center; text-decoration:
   .tk-row:nth-child(2), .tk-row:nth-child(3) { padding-left: 0; }
   .tk-key .tk-jamo { font-size: 18px; }
 }
+
+.lang-button { min-width: 44px; min-height: 32px; margin-right: 12px; border: 1px solid var(--line); background: var(--panel-soft); color: var(--ink); font: 500 12px var(--mono); letter-spacing: .08em; cursor: pointer; }
+.lang-button:hover, .lang-button:focus-visible { border-color: var(--mint); color: var(--mint-bright); }

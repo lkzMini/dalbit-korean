@@ -1,8 +1,9 @@
 import { curriculum, forvoUrl, units } from "./curriculum.js";
 import { calculateMetrics } from "./metrics.js";
-import { MASTERY_LEVELS, dateKey, getWordState, reviewWord } from "./review.js";
+import { dateKey, getWordState, reviewWord } from "./review.js";
 import { buildExercise, selectSessionWords } from "./session.js";
 import "./typing.js";
+import { applyStatic, getLang, onLangChange, setLang, t } from "./i18n.js";
 import { importProgress, loadProgress, resetProgress, saveProgress } from "./storage.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -22,7 +23,7 @@ const els = {
   unitFilter: $("#unitFilter"), romanizationToggle: $("#romanizationToggle"), today: $("#todayLabel"),
   resumeNote: $("#resumeNote"), sessionPreview: $("#sessionPreview"), export: $("#exportButton"),
   import: $("#importInput"), reset: $("#resetButton"), toast: $("#toast"),
-  feedbackForvo: $("#feedbackForvo"),
+  feedbackForvo: $("#feedbackForvo"), langButton: $("#langButton"),
   readUnit: $("#readUnit"), readHangul: $("#readHangul"), readRoman: $("#readRoman"), readMeaning: $("#readMeaning"),
   readReveal: $("#readReveal"), readAudio: $("#readAudio"), readForvo: $("#readForvo"), readNext: $("#readNext"),
   readCounter: $("#readCounter")
@@ -69,16 +70,11 @@ function speakText(text, unavailableMessage) {
 
 function speakCurrent() {
   const item = session[current];
-  return speakText(item?.word.hangul, "Este navegador no tiene una voz coreana disponible. La sesión continúa en modo visual.");
+  return speakText(item?.word.hangul, t("voice.missingSession"));
 }
 
 function exerciseLabel(type) {
-  return {
-    "ko-to-es": "HANGUL → ESPAÑOL",
-    "es-to-ko": "ESPAÑOL → HANGUL",
-    audio: "RECONOCIMIENTO AUDITIVO",
-    typing: "ESCRITURA EN HANGUL"
-  }[type];
+  return t(`ex.${type}`);
 }
 
 function deterministicOptions(options, wordId) {
@@ -103,20 +99,20 @@ function updateDashboard() {
     const key = dateKey(day);
     const count = progress.sessions.filter((item) => item.date === key).length;
     const label = document.createElement("span");
-    label.textContent = new Intl.DateTimeFormat("es", { weekday: "narrow" }).format(day);
+    label.textContent = new Intl.DateTimeFormat(getLang(), { weekday: "narrow" }).format(day);
     const bar = document.createElement("i");
     bar.className = count ? "done" : "";
     bar.style.setProperty("--activity", String(Math.min(1, 0.45 + count * 0.2)));
-    bar.title = `${key}: ${count} sesión${count === 1 ? "" : "es"}`;
+    bar.title = t("week.title", key, count);
     els.weekLabels.appendChild(label);
     els.bars.appendChild(bar);
   }
 
   const todayDone = progress.sessions.some((item) => item.date === dateKey());
-  els.start.querySelector("span").textContent = todayDone ? "Continuar practicando" : "Empezar sesión";
+  els.start.querySelector("span").textContent = t(todayDone ? "start.continue" : "start.begin");
   els.resumeNote.textContent = metrics.due
-    ? `${metrics.due} palabra${metrics.due === 1 ? "" : "s"} pendiente${metrics.due === 1 ? "" : "s"} de repaso hoy.`
-    : todayDone ? "La sesión diaria está completa. Podés consolidar un poco más." : "No hay deuda de repaso: hoy vas a sumar una base nueva.";
+    ? t("resume.due", metrics.due)
+    : t(todayDone ? "resume.done" : "resume.fresh");
 
   renderUnits(metrics.unitProgress);
   renderVocabulary();
@@ -130,7 +126,7 @@ function renderUnits(unitProgress) {
     const percentage = Math.round((stats.seen / stats.total) * 100);
     const article = document.createElement("article");
     article.className = "unit-card";
-    article.innerHTML = `<div class="unit-card-head"><span>UNIDAD ${String(unit.id).padStart(2, "0")}</span><strong>${percentage}%</strong></div><h3>${unit.title}</h3><p>${unit.description}</p><div class="unit-stats"><span>${stats.seen}/${stats.total} vistas</span><span>${stats.mastered} dominadas</span></div><div class="path-progress"><span style="width:${percentage}%"></span></div>`;
+    article.innerHTML = `<div class="unit-card-head"><span>${t("unit.card")} ${String(unit.id).padStart(2, "0")}</span><strong>${percentage}%</strong></div><h3>${unit.title}</h3><p>${unit.description}</p><div class="unit-stats"><span>${stats.seen}/${stats.total} ${t("unit.seen")}</span><span>${stats.mastered} ${t("unit.mastered")}</span></div><div class="path-progress"><span style="width:${percentage}%"></span></div>`;
     els.unitGrid.appendChild(article);
   }
 }
@@ -156,7 +152,7 @@ function renderVocabulary() {
     const state = getWordState(progress, word.id);
     const card = document.createElement("article");
     card.className = "vocab-card";
-    card.innerHTML = `<div><strong lang="ko">${word.hangul}</strong><span class="vocab-romanization" ${showRomanization ? "" : "hidden"}>${word.romanization}</span></div><p>${word.meaning}</p><span class="level-tag">${MASTERY_LEVELS[state.level]} · nivel ${state.level}</span><a class="forvo-link" href="${forvoUrl(word.hangul)}" target="_blank" rel="noopener noreferrer" aria-label="Escuchar a hablantes nativos de ${word.hangul} en Forvo (se abre en otra pestaña)">🔊 Escuchar nativo ↗</a>`;
+    card.innerHTML = `<div><strong lang="ko">${word.hangul}</strong><span class="vocab-romanization" ${showRomanization ? "" : "hidden"}>${word.romanization}</span></div><p>${word.meaning}</p><span class="level-tag">${t("vocab.level", t(`level.${state.level}`), state.level)}</span><a class="forvo-link" href="${forvoUrl(word.hangul)}" target="_blank" rel="noopener noreferrer" aria-label="${t("vocab.forvoAria", word.hangul)}">${t("vocab.forvo")}</a>`;
     els.vocabGrid.appendChild(card);
   }
 }
@@ -165,7 +161,7 @@ function updateSessionPreview() {
   const preview = selectSessionWords(curriculum, progress);
   const reviews = preview.filter((item) => item.state.exposures > 0).length;
   const newCount = preview.length - reviews;
-  els.sessionPreview.textContent = `${reviews} repaso${reviews === 1 ? "" : "s"} y ${newCount} palabra${newCount === 1 ? "" : "s"} nueva${newCount === 1 ? "" : "s"}, sin duplicados.`;
+  els.sessionPreview.textContent = t("session.preview", reviews, newCount);
 }
 
 function updateTimer() {
@@ -210,16 +206,16 @@ function renderQuestion() {
 
   if (exercise.type === "audio") {
     els.prompt.textContent = "듣기";
-    els.hint.textContent = "Escuchá y elegí el significado.";
+    els.hint.textContent = t("ex.hint.audio");
     setTimeout(speakCurrent, 180);
   } else if (exercise.type === "typing") {
     els.prompt.textContent = exercise.prompt;
-    els.hint.textContent = "Usá el teclado coreano; la escritura aparece después de varias exposiciones.";
+    els.hint.textContent = t("ex.hint.typing");
     els.typingInput.value = "";
     setTimeout(() => els.typingInput.focus(), 0);
   } else {
     els.prompt.textContent = exercise.prompt;
-    els.hint.textContent = exercise.type === "ko-to-es" ? "¿Qué significa esta palabra?" : "¿Cómo se escribe en Hangul?";
+    els.hint.textContent = t(`ex.hint.${exercise.type}`);
   }
 
   if (exercise.type !== "typing") {
@@ -256,11 +252,9 @@ function submitAnswer(choice, chosenButton = null) {
   els.typingInput.disabled = true;
   els.typingForm.querySelector("button").disabled = true;
 
-  els.feedbackTitle.textContent = correct ? "Correcto" : "Todavía no";
-  els.feedbackText.textContent = correct
-    ? `${item.word.hangul} significa “${item.word.meaning}”.`
-    : `La respuesta correcta es ${exercise.answer}. ${item.word.hangul} significa “${item.word.meaning}”.`;
-  els.feedbackExample.textContent = item.word.example ? `${item.word.example.ko} · ${item.word.example.es}` : "";
+  els.feedbackTitle.textContent = t(correct ? "fb.right" : "fb.wrong");
+  lastCorrect = correct;
+  renderFeedbackText();
   els.feedbackExample.hidden = !item.word.example;
   els.feedbackForvo.href = forvoUrl(item.word.hangul);
   els.romanization.hidden = !showRomanization;
@@ -268,6 +262,19 @@ function submitAnswer(choice, chosenButton = null) {
   els.feedback.hidden = false;
   els.next.focus({ preventScroll: true });
   updateDashboard();
+}
+
+let lastCorrect = false;
+
+function renderFeedbackText() {
+  const item = session[current];
+  if (!item) return;
+  const exercise = item.activeExercise;
+  els.feedbackTitle.textContent = t(lastCorrect ? "fb.right" : "fb.wrong");
+  els.feedbackText.textContent = lastCorrect
+    ? t("fb.meansRight", item.word.hangul, item.word.meaning)
+    : t("fb.meansWrong", exercise.answer, item.word.hangul, item.word.meaning);
+  els.feedbackExample.textContent = item.word.example ? `${item.word.example.ko} · ${item.word.example.text}` : "";
 }
 
 function nextQuestion() {
@@ -296,8 +303,8 @@ function finish() {
   els.fill.style.width = "100%";
   els.score.textContent = `${percentage}%`;
   els.ring.style.setProperty("--score", `${percentage * 3.6}deg`);
-  els.resultTitle.textContent = percentage >= 88 ? "Excelente consolidación." : percentage >= 63 ? "Buen avance." : "La base ya está trabajando.";
-  els.resultText.textContent = `Acertaste ${correctCount} de ${attempts}. Los errores ya quedaron adelantados para el próximo repaso.`;
+  els.resultTitle.textContent = t(percentage >= 88 ? "result.t1" : percentage >= 63 ? "result.t2" : "result.t3");
+  els.resultText.textContent = t("result.text", correctCount, attempts);
 }
 
 function closeResult() {
@@ -311,10 +318,10 @@ function exportData() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `dalbit-progreso-${dateKey()}.json`;
+  link.download = `dalbit-progress-${dateKey()}.json`;
   link.click();
   URL.revokeObjectURL(url);
-  showToast("Copia de progreso exportada.");
+  showToast(t("data.exported"));
 }
 
 async function handleImport(event) {
@@ -322,10 +329,10 @@ async function handleImport(event) {
   if (!file) return;
   try {
     const raw = await file.text();
-    if (!window.confirm("La importación reemplazará el progreso actual. ¿Querés continuar?")) return;
+    if (!window.confirm(t("data.confirmImport"))) return;
     progress = importProgress(raw);
     updateDashboard();
-    showToast("Progreso importado correctamente.");
+    showToast(t("data.imported"));
   } catch (error) {
     showToast(error.message, "error");
   } finally {
@@ -334,14 +341,14 @@ async function handleImport(event) {
 }
 
 function handleReset() {
-  const confirmation = window.prompt("Para borrar todo el progreso, escribí REINICIAR.");
-  if (confirmation !== "REINICIAR") {
-    if (confirmation !== null) showToast("No se reinició el progreso: la confirmación no coincide.");
+  const confirmation = window.prompt(t("data.resetPrompt"));
+  if (confirmation !== t("data.resetWord")) {
+    if (confirmation !== null) showToast(t("data.resetCancelled"));
     return;
   }
   progress = resetProgress();
   updateDashboard();
-  showToast("El progreso se reinició.");
+  showToast(t("data.resetDone"));
 }
 
 // ---------- Lectura ----------
@@ -364,7 +371,7 @@ function renderReading() {
   els.readMeaning.textContent = word.meaning;
   els.readRoman.hidden = true;
   els.readMeaning.hidden = true;
-  els.readReveal.textContent = "Ver pronunciación y significado";
+  els.readReveal.textContent = t("read.reveal");
   els.readForvo.href = forvoUrl(word.hangul);
   els.readCounter.textContent = `${readIndex + 1} / ${readDeck.length}`;
 }
@@ -373,13 +380,13 @@ function toggleReadReveal() {
   readRevealed = !readRevealed;
   els.readRoman.hidden = !readRevealed;
   els.readMeaning.hidden = !readRevealed;
-  els.readReveal.textContent = readRevealed ? "Ocultar" : "Ver pronunciación y significado";
+  els.readReveal.textContent = t(readRevealed ? "read.hide" : "read.reveal");
 }
 
 els.readUnit.addEventListener("change", buildReadDeck);
 els.readReveal.addEventListener("click", toggleReadReveal);
 els.readNext.addEventListener("click", () => { readIndex = (readIndex + 1) % readDeck.length; renderReading(); });
-els.readAudio.addEventListener("click", () => speakText(readDeck[readIndex]?.hangul, "Este navegador no tiene una voz coreana disponible. Usá el enlace de pronunciación nativa."));
+els.readAudio.addEventListener("click", () => speakText(readDeck[readIndex]?.hangul, t("voice.missingRead")));
 
 els.start.addEventListener("click", begin);
 els.secondaryStart.addEventListener("click", begin);
@@ -393,7 +400,7 @@ els.unitFilter.addEventListener("change", renderVocabulary);
 els.romanizationToggle.addEventListener("click", () => {
   showRomanization = !showRomanization;
   els.romanizationToggle.setAttribute("aria-pressed", String(showRomanization));
-  els.romanizationToggle.textContent = showRomanization ? "Ocultar romanización" : "Mostrar romanización";
+  els.romanizationToggle.textContent = t(showRomanization ? "rom.hide" : "rom.show");
   renderVocabulary();
 });
 els.export.addEventListener("click", exportData);
@@ -411,17 +418,54 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-for (const unit of units) {
-  const label = `${unit.id}. ${unit.title}`;
+function fillUnitSelects() {
   for (const select of [els.unitFilter, els.readUnit]) {
-    const option = document.createElement("option");
-    option.value = unit.id;
-    option.textContent = label;
-    select.appendChild(option);
+    const chosen = select.value;
+    while (select.options.length > 1) select.remove(1);
+    for (const unit of units) {
+      const option = document.createElement("option");
+      option.value = unit.id;
+      option.textContent = `${unit.id}. ${unit.title}`;
+      select.appendChild(option);
+    }
+    select.value = chosen || "all";
   }
 }
-buildReadDeck();
 
-els.today.textContent = new Intl.DateTimeFormat("es", { weekday: "short", day: "2-digit", month: "short" }).format(new Date());
+function applyLanguage() {
+  applyStatic();
+  fillUnitSelects();
+  els.langButton.textContent = t("lang.button");
+  els.langButton.setAttribute("aria-label", t("lang.aria"));
+  els.romanizationToggle.textContent = t(showRomanization ? "rom.hide" : "rom.show");
+  els.today.textContent = new Intl.DateTimeFormat(getLang(), { weekday: "short", day: "2-digit", month: "short" }).format(new Date());
+  if (readDeck.length === 0) buildReadDeck(); else { readRevealed = false; renderReading(); }
+  updateDashboard();
+  if (!els.quiz.hidden && session[current]) {
+    if (answered) {
+      const item = session[current];
+      const rebuilt = buildExercise({ ...item, type: item.activeExercise.type }, curriculum);
+      item.activeExercise = rebuilt;
+      if (rebuilt.type !== "audio") els.prompt.textContent = rebuilt.prompt;
+      if (rebuilt.type !== "typing") {
+        deterministicOptions(rebuilt.options, item.word.id).forEach((option, index) => {
+          const button = els.answers.children[index];
+          if (!button) return;
+          button.querySelector("span").textContent = option;
+          button.classList.toggle("correct", option === rebuilt.answer);
+        });
+      }
+      renderFeedbackText();
+    } else {
+      session[current].exercise = buildExercise(session[current], curriculum);
+      renderQuestion();
+    }
+  }
+}
+
+els.langButton.addEventListener("click", () => setLang(getLang() === "es" ? "en" : "es"));
+onLangChange(applyLanguage);
+applyLanguage();
+
 updateDashboard();
 if (loaded.notice) showToast(loaded.notice);

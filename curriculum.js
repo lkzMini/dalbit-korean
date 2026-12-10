@@ -1,3 +1,6 @@
+import { getLang } from "./i18n.js";
+import { EN_UNITS, EN_WORDS } from "./translations.js";
+
 export const units = [
   { id: 1, title: "Saludos y cortesía", description: "Cómo se abre y se cierra un directo o una conversación." },
   { id: 2, title: "Directos y redes", description: "Palabras que aparecen en transmisiones, chats y publicaciones." },
@@ -81,5 +84,23 @@ export const curriculum = [
   entry("k6-09", "몰라요", "no sé", "mollayo", "conversacion", 6),
   entry("k6-10", "다시", "otra vez", "dasi", "conversacion", 6)
 ];
+
+// Text fields follow the interface language through getters; Spanish is the stored source.
+for (const unit of units) {
+  const [title, description] = [unit.title, unit.description];
+  const [enTitle, enDescription] = EN_UNITS[unit.id];
+  Object.defineProperty(unit, "title", { enumerable: true, get: () => (getLang() === "en" ? enTitle : title) });
+  Object.defineProperty(unit, "description", { enumerable: true, get: () => (getLang() === "en" ? enDescription : description) });
+}
+
+for (const word of curriculum) {
+  const spanish = word.meaning;
+  const [english, englishExample] = EN_WORDS[word.id];
+  Object.defineProperty(word, "meaning", { enumerable: true, get: () => (getLang() === "en" ? english : spanish) });
+  if (word.example) {
+    const { ko, es } = word.example;
+    word.example = { ko, es, en: englishExample, get text() { return getLang() === "en" ? englishExample : es; } };
+  }
+}
 
 export const curriculumById = new Map(curriculum.map((word) => [word.id, word]));

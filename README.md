@@ -6,6 +6,8 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 
 ## Qué incluye
 
+- **Español e inglés:** botón ES/EN en la barra superior. Cambia toda la interfaz y el vocabulario (significados, ejemplos, unidades) al instante, incluso en medio de una sesión; la elección se recuerda en el navegador. Sin elección previa, se usa el idioma del navegador.
+
 - **60 palabras en seis unidades:** saludos y cortesía, directos y redes, música y escenario, sentimientos y gustos, tiempo y frecuencia, y conversación.
 - **Sesiones cortas:** hasta 8 ejercicios con un máximo de dos palabras nuevas; repaso espaciado (niveles 0–5, intervalos de 1, 3, 7, 14 y 30 días).
 - **Lectura:** modo libre para leer en voz alta una palabra y revisar después su romanización, significado y pronunciación. No cuenta para el repaso.
@@ -24,6 +26,7 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 | Área | Decisión |
 |---|---|
 | Arquitectura | Módulos ES nativos: currículo, repaso, sesiones, almacenamiento, métricas e interfaz. Sin dependencias de ejecución. |
+| Idiomas | Textos de la interfaz en `i18n.js`; traducciones del vocabulario en `translations.js`. Español es la fuente guardada y el inglés se aplica por getters. Un test exige que ambos diccionarios tengan las mismas claves. |
 | Contenido | Vocabulario general de directos y música; no se nombran personas ni grupos concretos. Romanización orientativa. |
 | Repaso | Un error baja un nivel y vence el repaso hoy. Una palabra aparece una sola vez por sesión. |
 | Audio | La voz del navegador depende del dispositivo; si falta, el ejercicio pasa a reconocimiento visual. Forvo cubre la pronunciación nativa. |

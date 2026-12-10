@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { curriculum, forvoUrl } from "../curriculum.js";
+import { curriculum, forvoUrl, units } from "../curriculum.js";
+import { STRINGS, getLang, setLang, t } from "../i18n.js";
 import { calculateMetrics, calculateStreak } from "../metrics.js";
 import { dateKey, newWordState, reviewWord } from "../review.js";
 import { selectSessionWords } from "../session.js";
@@ -29,6 +30,8 @@ function memoryStorage(initial = {}) {
     values
   };
 }
+
+setLang("es");
 
 test("los identificadores son únicos y los ejemplos están completos", () => {
   assert.equal(new Set(curriculum.map((word) => word.id)).size, curriculum.length);
@@ -181,4 +184,27 @@ test("weak keys ranking and syllable composition", () => {
   assert.deepEqual(weakJamo(stats), ["ㅓ"]);
   assert.equal(composeSyllable("ㅎ", "ㅏ", "ㄴ"), "한");
   assert.equal(toBlocks(randomSyllable(() => 0.3)).length, 1);
+});
+
+test("ES and EN dictionaries have the same keys and value types", () => {
+  const es = Object.keys(STRINGS.es).sort();
+  const en = Object.keys(STRINGS.en).sort();
+  assert.deepEqual(en, es);
+  for (const key of es) assert.equal(typeof STRINGS.en[key], typeof STRINGS.es[key], key);
+});
+
+test("curriculum text follows the interface language", () => {
+  setLang("en");
+  assert.equal(getLang(), "en");
+  assert.equal(curriculum[0].meaning, "hello (polite)");
+  assert.equal(curriculum[0].example.text, "Hello, everyone!");
+  assert.equal(units[0].title, "Greetings and politeness");
+  assert.equal(t("fb.right"), "Correct");
+  for (const word of curriculum) {
+    assert.ok(word.meaning && word.meaning !== "undefined", word.id);
+    if (word.example) assert.ok(word.example.text, word.id);
+  }
+  setLang("es");
+  assert.equal(curriculum[0].meaning, "hola (cortés)");
+  assert.equal(units[0].title, "Saludos y cortesía");
 });

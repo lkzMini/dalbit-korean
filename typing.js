@@ -1,4 +1,5 @@
 import { curriculum, units } from "./curriculum.js";
+import { onLangChange, t } from "./i18n.js";
 import { DRILLS, KEY_ROWS, SHIFT_JAMO, matchesKey, randomSyllable, recordKey, shuffle, toBlocks, weakJamo } from "./keyboard.js";
 
 const STORAGE_KEY = "dalbit-typing-v1";
@@ -78,7 +79,7 @@ function buildQueue() {
   const unit = els.unit.value;
   const words = curriculum.filter((word) => (unit === "all" || word.unit === unit) && toBlocks(word.hangul).length);
   return shuffle(words).slice(0, ROUND_SIZE).map((word) => ({
-    text: word.hangul, meaning: `${word.meaning} · ${word.romanization}`
+    id: word.id, text: word.hangul, meaning: `${word.meaning} · ${word.romanization}`
   }));
 }
 
@@ -110,6 +111,15 @@ function render() {
   }
 }
 
+function loadItemLabels() {
+  const item = queue[index];
+  if (item?.id) {
+    const word = curriculum.find((w) => w.id === item.id);
+    if (word) item.meaning = `${word.meaning} · ${word.romanization}`;
+  }
+  render();
+}
+
 function loadItem() {
   blocks = toBlocks(queue[index].text);
   blockIndex = 0;
@@ -120,7 +130,7 @@ function loadItem() {
 function startRound() {
   queue = buildQueue();
   if (!queue.length) {
-    els.message.textContent = "Todavía no hay teclas débiles registradas. Jugá otras rondas primero.";
+    els.message.textContent = t("type.noWeak");
     return;
   }
   els.message.textContent = "";
@@ -129,6 +139,18 @@ function startRound() {
   els.summary.hidden = true;
   els.stage.hidden = false;
   loadItem();
+}
+
+let lastSummary = null;
+
+function renderSummary() {
+  if (!lastSummary) return;
+  const { accuracy, cpm, misses, isBest, weak } = lastSummary;
+  els.summary.innerHTML = `<p class="eyebrow">${t("type.done")}</p>
+    <div class="tk-result"><div><strong>${accuracy}%</strong><span>${t("type.accuracy")}</span></div><div><strong>${cpm}</strong><span>${t("type.cpm")}${isBest ? t("type.record") : ""}</span></div><div><strong>${misses}</strong><span>${t("type.errors")}</span></div></div>
+    <p class="tk-weak">${weak.length ? `${t("type.hard")} <b lang="ko">${weak.join(" ")}</b>` : t("type.clean")}</p>
+    <button class="primary-button compact" id="typeAgain" type="button">${t("type.again")}</button>`;
+  $("#typeAgain").addEventListener("click", startRound);
 }
 
 function finishRound() {
@@ -141,15 +163,10 @@ function finishRound() {
   const isBest = cpm > saved.bestCpm && total >= 10;
   if (isBest) saved.bestCpm = cpm;
   persist();
-  const weak = weakJamo(roundStats, 5, 1);
+  lastSummary = { accuracy, cpm, misses, isBest, weak: weakJamo(roundStats, 5, 1) };
   els.summary.hidden = false;
   els.stage.hidden = true;
-  els.summary.innerHTML = `<p class="eyebrow">RONDA TERMINADA</p>
-    <div class="tk-result"><div><strong>${accuracy}%</strong><span>precisión</span></div><div><strong>${cpm}</strong><span>teclas / min${isBest ? " · récord" : ""}</span></div><div><strong>${misses}</strong><span>errores</span></div></div>
-    <p class="tk-weak">${weak.length ? `Te costaron: <b lang="ko">${weak.join(" ")}</b>` : "Sin errores. Probá ocultar la guía de teclas."}</p>
-    <button class="primary-button compact" id="typeAgain" type="button">Otra ronda</button>`;
-  $("#typeAgain").addEventListener("click", startRound);
-  $("#typeAgain").focus();
+  renderSummary();
   updateStats();
 }
 
@@ -199,10 +216,10 @@ function pressByClick(code, shift) { press({ code, shiftKey: shift }); }
 
 function updateStats() {
   const known = Object.values(saved.keys).reduce((sum, { hit, miss }) => sum + hit + miss, 0);
-  els.total.textContent = `${saved.rounds} rondas · ${known} teclas`;
-  els.best.textContent = saved.bestCpm ? `Récord: ${saved.bestCpm} teclas/min` : "Sin récord todavía";
+  els.total.textContent = t("type.stats", saved.rounds, known);
+  els.best.textContent = saved.bestCpm ? t("type.best", saved.bestCpm) : t("type.noBest");
   const weak = weakJamo(saved.keys, 6);
-  els.weak.innerHTML = weak.length ? `Teclas a reforzar: <b lang="ko">${weak.join(" ")}</b>` : "Todavía no hay suficientes datos para detectar teclas débiles.";
+  els.weak.innerHTML = weak.length ? `${t("type.weakList")} <b lang="ko">${weak.join(" ")}</b>` : t("type.weakNone");
 }
 
 function syncMode() {
@@ -232,6 +249,12 @@ function init() {
   document.addEventListener("keydown", onKeydown);
   syncMode();
   updateStats();
+  onLangChange(() => {
+    for (const option of els.unit.options) if (option.value !== "all") option.textContent = `${option.value}. ${units.find((u) => String(u.id) === option.value).title}`;
+    updateStats();
+    renderSummary();
+    if (active) loadItemLabels();
+  });
 }
 
 init();

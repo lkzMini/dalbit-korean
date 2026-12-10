@@ -1,3 +1,4 @@
+import { t } from "./i18n.js";
 import { curriculum } from "./curriculum.js";
 import { newWordState } from "./review.js";
 
@@ -43,7 +44,7 @@ export function migrateV1(legacy, now = new Date()) {
 
 export function validateProgress(value) {
   if (!value || value.version !== SCHEMA_VERSION || !value.words || typeof value.words !== "object" || Array.isArray(value.words) || !Array.isArray(value.sessions)) {
-    throw new Error("El archivo no contiene un progreso de Dalbit compatible.");
+    throw new Error(t("store.invalid"));
   }
   return {
     ...value,
@@ -64,7 +65,7 @@ export function loadProgress(storage = localStorage, now = new Date()) {
     }
     const backupKey = `${STORAGE_KEY}-corrupt-${Date.now()}`;
     storage.setItem(backupKey, raw);
-    return { progress: createProgress(now), notice: `No se pudo leer el progreso. Se conservó una copia en ${backupKey}.` };
+    return { progress: createProgress(now), notice: t("store.corrupt", backupKey) };
   }
 
   const legacyRaw = storage.getItem(LEGACY_KEY);
@@ -73,11 +74,11 @@ export function loadProgress(storage = localStorage, now = new Date()) {
     if (parsed.value) {
       const progress = migrateV1(parsed.value, now);
       storage.setItem(STORAGE_KEY, JSON.stringify(progress));
-      return { progress, notice: "Tu progreso anterior se migró al nuevo motor de aprendizaje." };
+      return { progress, notice: t("store.migrated") };
     }
     const backupKey = `${LEGACY_KEY}-corrupt-${Date.now()}`;
     storage.setItem(backupKey, legacyRaw);
-    return { progress: createProgress(now), notice: `El progreso anterior estaba dañado. Se conservó en ${backupKey}.` };
+    return { progress: createProgress(now), notice: t("store.legacyCorrupt", backupKey) };
   }
 
   return { progress: createProgress(now), notice: null };
@@ -91,7 +92,7 @@ export function saveProgress(progress, storage = localStorage, now = new Date())
 
 export function importProgress(raw, storage = localStorage, now = new Date()) {
   const parsed = safeParse(raw);
-  if (!parsed.value) throw new Error("El archivo JSON no se pudo leer.");
+  if (!parsed.value) throw new Error(t("store.unreadable"));
   const progress = validateProgress(parsed.value);
   return saveProgress(progress, storage, now);
 }
