@@ -17,7 +17,7 @@
     <div class="ambient ambient-two"></div>
     <header class="topbar shell">
       <a class="brand" href="#inicio" aria-label="Dalbit, inicio"><span class="brand-mark" aria-hidden="true"><span></span></span><span>DALBIT <small>달빛</small></span></a>
-      <nav class="topnav" aria-label="Navegación principal"><a href="#lectura">Lectura</a><a href="#progreso">Progreso</a><a href="#vocabulario">Vocabulario</a></nav>
+      <nav class="topnav" aria-label="Navegación principal"><a href="#lectura">Lectura</a><a href="#teclear">Teclear</a><a href="#progreso">Progreso</a><a href="#vocabulario">Vocabulario</a></nav>
       <div class="topbar-meta"><span class="status-dot" aria-hidden="true"></span><span id="todayLabel">Hoy</span></div>
     </header>
 
@@ -72,6 +72,28 @@
             <button class="text-button" id="readNext" type="button">Siguiente <span>→</span></button>
           </div>
         </div>
+      </section>
+
+      <section class="type-section shell" id="teclear" aria-labelledby="typeTitle">
+        <div class="section-heading"><div><p class="eyebrow">TECLEAR</p><h2 id="typeTitle">Escribir en coreano.</h2></div><p class="section-note">Practicá dónde está cada letra en el teclado coreano (두벌식). Funciona con tu teclado en cualquier distribución: no hace falta cambiarla.</p></div>
+        <div class="type-controls">
+          <label>Ejercicio<select id="typeMode">
+            <option value="vowels">Vocales</option><option value="consonants">Consonantes</option><option value="shift">Con Shift (ㅃ ㅉ ㄸ ㄲ ㅆ ㅒ ㅖ)</option><option value="compound">Vocales compuestas</option><option value="syllables">Sílabas al azar</option><option value="words" selected>Palabras del vocabulario</option><option value="weak">Mis teclas débiles</option>
+          </select></label>
+          <label id="typeUnitWrap">Unidad<select id="typeUnit"><option value="all">Todas</option></select></label>
+          <label class="type-check"><input type="checkbox" id="typeHints" checked /> Guía de teclas</label>
+          <button class="primary-button compact" id="typeStart" type="button">Empezar ronda</button>
+        </div>
+        <p class="type-message" id="typeMessage" role="status"></p>
+        <div class="type-stage" id="typeStage" hidden>
+          <p class="read-counter" id="typeCounter"></p>
+          <p class="type-text" id="typeText" lang="ko" aria-live="off"></p>
+          <p class="type-steps" id="typeSteps" lang="ko"></p>
+          <p class="type-meaning" id="typeMeaning"></p>
+        </div>
+        <div class="type-summary" id="typeSummary" hidden></div>
+        <div class="type-keyboard" id="typeKeyboard" aria-label="Teclado coreano de dos sets"></div>
+        <p class="type-note"><span id="typeTotal"></span> · <span id="typeBest"></span><br /><span id="typeWeak"></span></p>
       </section>
 
       <section class="progress-section shell" id="progreso">

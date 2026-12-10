@@ -286,3 +286,46 @@ footer { height: 90px; border-top: 1px solid var(--line); color: #67706b; font: 
 .forvo-link { display: inline-block; margin-top: 10px; color: var(--amber); font-size: 12px; text-decoration: none; }
 .forvo-link:hover, .forvo-link:focus-visible { text-decoration: underline; }
 a.secondary-button { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* Typing trainer */
+.type-section { padding-block: 105px; border-top: 1px solid var(--line); }
+.type-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+.type-controls label { display: grid; gap: 6px; font-size: 12px; color: #bdc3be; }
+.type-controls select { background: rgba(21, 27, 25, .72); color: inherit; border: 1px solid var(--line); padding: 8px 10px; min-height: 45px; }
+.type-controls .type-check { display: flex; align-items: center; gap: 8px; min-height: 45px; }
+.type-message { min-height: 20px; margin: 10px 0 0; color: var(--amber); font-size: 13px; }
+.type-stage, .type-summary { margin-top: 12px; padding: 30px 24px; border: 1px solid var(--line); background: rgba(21, 27, 25, .72); text-align: center; }
+.type-text { margin: 10px 0 6px; font: 500 clamp(48px, 10vw, 92px) "Noto Sans KR", sans-serif; letter-spacing: .04em; }
+.tk-char { color: #5d6561; transition: color .15s; }
+.tk-char.done { color: var(--mint); }
+.tk-char.now { color: var(--ink); border-bottom: 3px solid var(--mint); }
+.type-text.shake { animation: tk-shake .22s; }
+@keyframes tk-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.type-steps { min-height: 40px; margin: 0; font: 500 28px "Noto Sans KR", sans-serif; display: flex; gap: 12px; justify-content: center; }
+.tk-step { color: #5d6561; }
+.tk-step.done { color: var(--mint); }
+.tk-step.now { color: var(--amber); }
+.type-meaning { margin: 8px 0 0; color: #bdc3be; font-size: 14px; min-height: 20px; }
+.type-keyboard { margin: 22px auto 0; max-width: 640px; display: grid; gap: 6px; }
+.tk-row { display: flex; justify-content: center; gap: 6px; }
+.tk-row:nth-child(2) { padding-left: 22px; }
+.tk-row:nth-child(3) { padding-left: 52px; }
+.tk-key { position: relative; flex: 0 0 54px; height: 58px; border: 1px solid var(--line); background: var(--panel-soft); display: grid; place-items: center; transition: background .12s, border-color .12s; user-select: none; }
+.tk-key .tk-jamo { font: 500 22px "Noto Sans KR", sans-serif; }
+.tk-key small { position: absolute; right: 5px; bottom: 2px; font: 400 10px var(--mono); color: #7b837e; }
+.tk-key .tk-shift { position: absolute; left: 5px; top: 3px; font: 400 11px "Noto Sans KR", sans-serif; font-style: normal; color: var(--amber); }
+.tk-keyboard.no-hints .tk-jamo, .type-keyboard.no-hints .tk-jamo, .type-keyboard.no-hints .tk-shift { visibility: hidden; }
+.tk-key.next { border-color: var(--amber); background: rgba(232, 197, 138, .16); }
+.tk-key.next-shift .tk-shift { font-weight: 700; text-decoration: underline; }
+.tk-key.good { background: rgba(168, 230, 193, .35); border-color: var(--mint); }
+.tk-key.bad { background: rgba(239, 156, 143, .3); border-color: var(--danger); }
+.tk-result { display: flex; justify-content: center; gap: 36px; margin: 16px 0; }
+.tk-result strong { display: block; font-size: 34px; color: var(--mint-bright); }
+.tk-result span { font-size: 12px; color: #bdc3be; }
+.tk-weak { color: #dfe4df; }
+.type-note { margin: 18px 0 0; color: var(--muted); font-size: 12px; text-align: center; line-height: 1.8; }
+@media (max-width: 560px) {
+  .tk-key { flex: 1 1 0; height: 48px; min-width: 0; }
+  .tk-row:nth-child(2), .tk-row:nth-child(3) { padding-left: 0; }
+  .tk-key .tk-jamo { font-size: 18px; }
+}

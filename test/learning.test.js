@@ -142,3 +142,43 @@ test("calcula métricas recientes y progreso por unidad", () => {
   assert.equal(metrics.recentAccuracy, 75);
   assert.deepEqual(metrics.unitProgress[1], { seen: 2, mastered: 1, total: 10 });
 });
+
+import { toBlocks, matchesKey, recordKey, weakJamo, composeSyllable, randomSyllable } from "../keyboard.js";
+
+test("toBlocks decomposes syllables into 2-set keys", () => {
+  const [block] = toBlocks("한");
+  assert.deepEqual(block.steps.map((s) => s.code), ["KeyG", "KeyK", "KeyS"]);
+  const [wa] = toBlocks("와");
+  assert.deepEqual(wa.steps.map((s) => s.jamo), ["ㅇ", "ㅗ", "ㅏ"]);
+  const [ssang] = toBlocks("까");
+  assert.equal(ssang.steps[0].shift, true);
+  assert.equal(ssang.steps[0].code, "KeyR");
+});
+
+test("toBlocks handles final clusters, spaces and unsupported characters", () => {
+  assert.deepEqual(toBlocks("읽").map((b) => b.steps.map((s) => s.jamo)), [["ㅇ", "ㅣ", "ㄹ", "ㄱ"]]);
+  assert.equal(toBlocks("가 나").length, 3);
+  assert.equal(toBlocks("a?").length, 0);
+});
+
+test("matchesKey requires Shift only on shiftable keys", () => {
+  const [{ steps: [g] }] = toBlocks("가");
+  assert.equal(matchesKey(g, { code: "KeyR", shiftKey: false }), true);
+  assert.equal(matchesKey(g, { code: "KeyR", shiftKey: true }), false);
+  const [{ steps: [kk] }] = toBlocks("까");
+  assert.equal(matchesKey(kk, { code: "KeyR", shiftKey: true }), true);
+  assert.equal(matchesKey(kk, { code: "KeyR", shiftKey: false }), false);
+  const [{ steps: [, , n] }] = toBlocks("한");
+  assert.equal(matchesKey(n, { code: "KeyS", shiftKey: true }), true);
+  assert.equal(matchesKey(n, { code: "KeyD", shiftKey: false }), false);
+});
+
+test("weak keys ranking and syllable composition", () => {
+  let stats = {};
+  for (let i = 0; i < 5; i += 1) stats = recordKey(stats, "ㅓ", i < 2);
+  for (let i = 0; i < 5; i += 1) stats = recordKey(stats, "ㅏ", true);
+  stats = recordKey(stats, "ㅗ", false);
+  assert.deepEqual(weakJamo(stats), ["ㅓ"]);
+  assert.equal(composeSyllable("ㅎ", "ㅏ", "ㄴ"), "한");
+  assert.equal(toBlocks(randomSyllable(() => 0.3)).length, 1);
+});

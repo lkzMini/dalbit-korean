@@ -9,6 +9,7 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 - **60 palabras en seis unidades:** saludos y cortesía, directos y redes, música y escenario, sentimientos y gustos, tiempo y frecuencia, y conversación.
 - **Sesiones cortas:** hasta 8 ejercicios con un máximo de dos palabras nuevas; repaso espaciado (niveles 0–5, intervalos de 1, 3, 7, 14 y 30 días).
 - **Lectura:** modo libre para leer en voz alta una palabra y revisar después su romanización, significado y pronunciación. No cuenta para el repaso.
+- **Teclear:** entrenador de escritura con el teclado coreano de dos sets (두벌식). Detecta la tecla física, así que funciona con tu teclado en cualquier distribución. Ejercicios de vocales, consonantes, Shift, vocales compuestas, sílabas al azar, palabras del vocabulario y tus teclas más falladas; teclado en pantalla con guía opcional (ocultala para entrenar de memoria).
 - **Pronunciación:** voz coreana del navegador (`speechSynthesis`, si existe) y un enlace a [Forvo](https://forvo.com/) en cada palabra para escuchar a hablantes nativos.
 - **Progreso local:** racha, precisión, actividad semanal y avance por unidad; exportación e importación en JSON y reinicio confirmado.
 
@@ -33,4 +34,4 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 
 Es una herramienta de práctica, no un curso completo. Las palabras están en forma cortés (`-요`) o de diccionario según corresponda, y la gramática todavía no se enseña de forma explícita.
 
-El proyecto anterior de escritura de Hangul (`dalbit`) quedó archivado; el ejercicio de escritura con teclado vive ahora dentro de las sesiones de esta aplicación.
+El proyecto anterior de escritura de Hangul (`dalbit`) quedó archivado; su entrenador de escritura vive ahora en la sección Teclear de esta aplicación.

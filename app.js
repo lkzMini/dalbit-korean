@@ -2,6 +2,7 @@ import { curriculum, forvoUrl, units } from "./curriculum.js";
 import { calculateMetrics } from "./metrics.js";
 import { MASTERY_LEVELS, dateKey, getWordState, reviewWord } from "./review.js";
 import { buildExercise, selectSessionWords } from "./session.js";
+import "./typing.js";
 import { importProgress, loadProgress, resetProgress, saveProgress } from "./storage.js";
 
 const $ = (selector) => document.querySelector(selector);
