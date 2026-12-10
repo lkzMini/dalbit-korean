@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { curriculum, forvoUrl, units } from "../curriculum.js";
+import { audioUrl, parseManifest } from "../audio.js";
 import { STRINGS, getLang, setLang, t } from "../i18n.js";
 import { calculateMetrics, calculateStreak } from "../metrics.js";
 import { dateKey, newWordState, reviewWord } from "../review.js";
@@ -207,4 +208,13 @@ test("curriculum text follows the interface language", () => {
   setLang("es");
   assert.equal(curriculum[0].meaning, "hola (cortés)");
   assert.equal(units[0].title, "Saludos y cortesía");
+});
+
+test("audio library paths and manifest parsing", () => {
+  assert.equal(audioUrl("k1-01"), "./audio/k1-01.mp3");
+  assert.equal(audioUrl("k1-01", "example"), "./audio/k1-01-ex.mp3");
+  const manifest = parseManifest({ words: ["k1-01", 5, "k2-01"], examples: ["k1-01"] });
+  assert.deepEqual([...manifest.words], ["k1-01", "k2-01"]);
+  assert.deepEqual([...manifest.examples], ["k1-01"]);
+  assert.equal(parseManifest(null).words.size, 0);
 });

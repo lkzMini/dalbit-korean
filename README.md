@@ -13,7 +13,7 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 - **Sesiones cortas:** hasta 8 ejercicios con un máximo de dos palabras nuevas; repaso espaciado (niveles 0–5, intervalos de 1, 3, 7, 14 y 30 días).
 - **Lectura:** modo libre para leer en voz alta una palabra y revisar después su romanización, significado y pronunciación. No cuenta para el repaso.
 - **Teclear:** entrenador de escritura con el teclado coreano de dos sets (두벌식). Detecta la tecla física, así que funciona con tu teclado en cualquier distribución. Ejercicios de vocales, consonantes, Shift, vocales compuestas, sílabas al azar, palabras del vocabulario y tus teclas más falladas; teclado en pantalla con guía opcional (ocultala para entrenar de memoria).
-- **Pronunciación:** voz coreana del navegador (`speechSynthesis`, si existe) y un enlace a [Forvo](https://forvo.com/) en cada palabra para escuchar a hablantes nativos.
+- **Pronunciación:** biblioteca de voz propia (`audio/`, ver abajo) y, si falta, voz coreana del navegador (`speechSynthesis`, si existe) y un enlace a [Forvo](https://forvo.com/) en cada palabra para escuchar a hablantes nativos.
 - **Progreso local:** racha, precisión, actividad semanal y avance por unidad; exportación e importación en JSON y reinicio confirmado.
 
 ## Probarla en local
@@ -39,3 +39,16 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 Es una herramienta de práctica, no un curso completo. Las palabras están en forma cortés (`-요`) o de diccionario según corresponda, y la gramática todavía no se enseña de forma explícita.
 
 El proyecto anterior de escritura de Hangul (`dalbit`) quedó archivado; su entrenador de escritura vive ahora en la sección Teclear de esta aplicación.
+
+## Biblioteca de voz
+
+El sitio reproduce grabaciones propias (`audio/<id>.mp3` por palabra y `audio/<id>-ex.mp3` por frase de ejemplo) para no depender de que el navegador tenga una voz coreana. Orden de uso: grabación incluida, voz del navegador y, por último, el enlace a Forvo. `audio/manifest.json` indica qué archivos existen; sin archivos, todo sigue funcionando con la voz del navegador.
+
+Para generarla (una sola vez, con Python y Node instalados):
+
+```
+pip install edge-tts
+python tools/generate_audio.py
+```
+
+Crea solo los archivos que faltan y actualiza el manifiesto; `--voice ko-KR-InJoonNeural` usa voz masculina y `--force` regenera todo. Si preferís otro origen de audio, nombrá los mp3 con los mismos IDs y corré `python tools/generate_audio.py --manifest-only`. Antes de publicar los archivos, revisá los términos de uso de la voz que elijas.

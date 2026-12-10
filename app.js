@@ -1,8 +1,9 @@
-import { curriculum, forvoUrl, units } from "./curriculum.js";
+import { curriculum, curriculumById, forvoUrl, units } from "./curriculum.js";
 import { calculateMetrics } from "./metrics.js";
 import { dateKey, getWordState, reviewWord } from "./review.js";
 import { buildExercise, selectSessionWords } from "./session.js";
 import "./typing.js";
+import { audioUrl, hasExampleAudio, hasWordAudio, loadManifest, playAudio, stopAudio } from "./audio.js";
 import { applyStatic, getLang, onLangChange, setLang, t } from "./i18n.js";
 import { importProgress, loadProgress, resetProgress, saveProgress } from "./storage.js";
 
@@ -23,7 +24,7 @@ const els = {
   unitFilter: $("#unitFilter"), romanizationToggle: $("#romanizationToggle"), today: $("#todayLabel"),
   resumeNote: $("#resumeNote"), sessionPreview: $("#sessionPreview"), export: $("#exportButton"),
   import: $("#importInput"), reset: $("#resetButton"), toast: $("#toast"),
-  feedbackForvo: $("#feedbackForvo"), langButton: $("#langButton"), themeButton: $("#themeButton"),
+  feedbackForvo: $("#feedbackForvo"), feedbackExampleAudio: $("#feedbackExampleAudio"), langButton: $("#langButton"), themeButton: $("#themeButton"),
   readUnit: $("#readUnit"), readHangul: $("#readHangul"), readRoman: $("#readRoman"), readMeaning: $("#readMeaning"),
   readReveal: $("#readReveal"), readAudio: $("#readAudio"), readForvo: $("#readForvo"), readNext: $("#readNext"),
   readCounter: $("#readCounter")
@@ -68,9 +69,20 @@ function speakText(text, unavailableMessage) {
   return true;
 }
 
+// Order: bundled recording -> browser Korean voice -> message pointing to the native-speaker link.
+async function speakWord(word, unavailableMessage) {
+  if (!word) return false;
+  if (hasWordAudio(word.id) && await playAudio(audioUrl(word.id))) return true;
+  stopAudio();
+  return speakText(word.hangul, unavailableMessage);
+}
+
 function speakCurrent() {
-  const item = session[current];
-  return speakText(item?.word.hangul, t("voice.missingSession"));
+  return speakWord(session[current]?.word, t("voice.missingSession"));
+}
+
+function canPlayWord(word) {
+  return hasWordAudio(word.id) || Boolean(koreanVoice());
 }
 
 function exerciseLabel(type) {
@@ -152,7 +164,7 @@ function renderVocabulary() {
     const state = getWordState(progress, word.id);
     const card = document.createElement("article");
     card.className = "vocab-card";
-    card.innerHTML = `<div><strong lang="ko">${word.hangul}</strong><span class="vocab-romanization" ${showRomanization ? "" : "hidden"}>${word.romanization}</span></div><p>${word.meaning}</p><span class="level-tag">${t("vocab.level", t(`level.${state.level}`), state.level)}</span><a class="forvo-link" href="${forvoUrl(word.hangul)}" target="_blank" rel="noopener noreferrer" aria-label="${t("vocab.forvoAria", word.hangul)}">${t("vocab.forvo")}</a>`;
+    card.innerHTML = `<div><strong lang="ko">${word.hangul}</strong><span class="vocab-romanization" ${showRomanization ? "" : "hidden"}>${word.romanization}</span></div><p>${word.meaning}</p><span class="level-tag">${t("vocab.level", t(`level.${state.level}`), state.level)}</span><button class="play-word" type="button" data-id="${word.id}" aria-label="${t("audio.aria")}">▶</button><a class="forvo-link" href="${forvoUrl(word.hangul)}" target="_blank" rel="noopener noreferrer" aria-label="${t("vocab.forvoAria", word.hangul)}">${t("vocab.forvo")}</a>`;
     els.vocabGrid.appendChild(card);
   }
 }
@@ -189,7 +201,7 @@ function renderQuestion() {
   answered = false;
   const item = session[current];
   let exercise = item.exercise;
-  if (exercise.type === "audio" && !koreanVoice()) exercise = buildExercise({ ...item, type: "ko-to-es" }, curriculum);
+  if (exercise.type === "audio" && !canPlayWord(item.word)) exercise = buildExercise({ ...item, type: "ko-to-es" }, curriculum);
   item.activeExercise = exercise;
 
   els.counter.textContent = `${current + 1} / ${session.length}`;
@@ -274,6 +286,7 @@ function renderFeedbackText() {
   els.feedbackText.textContent = lastCorrect
     ? t("fb.meansRight", item.word.hangul, item.word.meaning)
     : t("fb.meansWrong", exercise.answer, item.word.hangul, item.word.meaning);
+  els.feedbackExampleAudio.hidden = !(item.word.example && hasExampleAudio(item.word.id));
   els.feedbackExample.textContent = item.word.example ? `${item.word.example.ko} · ${item.word.example.text}` : "";
 }
 
@@ -386,7 +399,7 @@ function toggleReadReveal() {
 els.readUnit.addEventListener("change", buildReadDeck);
 els.readReveal.addEventListener("click", toggleReadReveal);
 els.readNext.addEventListener("click", () => { readIndex = (readIndex + 1) % readDeck.length; renderReading(); });
-els.readAudio.addEventListener("click", () => speakText(readDeck[readIndex]?.hangul, t("voice.missingRead")));
+els.readAudio.addEventListener("click", () => speakWord(readDeck[readIndex], t("voice.missingRead")));
 
 els.start.addEventListener("click", begin);
 els.secondaryStart.addEventListener("click", begin);
@@ -395,6 +408,14 @@ els.next.addEventListener("click", nextQuestion);
 els.close.addEventListener("click", closeResult);
 els.audio.addEventListener("click", speakCurrent);
 els.typingForm.addEventListener("submit", (event) => { event.preventDefault(); submitAnswer(els.typingInput.value); });
+els.vocabGrid.addEventListener("click", (event) => {
+  const button = event.target.closest(".play-word");
+  if (button) speakWord(curriculumById.get(button.dataset.id), t("voice.missingRead"));
+});
+els.feedbackExampleAudio.addEventListener("click", async () => {
+  const word = session[current]?.word;
+  if (word && hasExampleAudio(word.id)) await playAudio(audioUrl(word.id, "example"));
+});
 els.statusFilter.addEventListener("change", renderVocabulary);
 els.unitFilter.addEventListener("change", renderVocabulary);
 els.romanizationToggle.addEventListener("click", () => {
@@ -483,6 +504,7 @@ function applyLanguage() {
 els.langButton.addEventListener("click", () => setLang(getLang() === "es" ? "en" : "es"));
 onLangChange(applyLanguage);
 applyLanguage();
+loadManifest().then(() => { renderVocabulary(); updateSessionPreview(); });
 
 updateDashboard();
 if (loaded.notice) showToast(loaded.notice);

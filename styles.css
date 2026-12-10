@@ -390,3 +390,7 @@ h1 em { color: var(--coral); font-weight: 800; }
 .lang-button:hover, .theme-button:hover { border-color: var(--mint); color: var(--ink); }
 @media (max-width: 640px) { .topnav { display: none; } }
 [hidden] { display: none !important; }
+
+.play-word { min-width: 36px; min-height: 30px; margin-top: 10px; margin-right: 10px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 800 12px var(--sans); cursor: pointer; }
+.play-word:hover, .play-word:focus-visible { border-color: var(--mint); }
+.play-example { margin-right: 0; padding: 0 14px; }
