@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101514" />
-    <meta name="description" content="Dalbit: micro-sesiones diarias para aprender vocabulario coreano con repaso espaciado." />
+    <meta name="description" content="Dalbit: vocabulario coreano para entender directos y música, en micro-sesiones diarias con repaso espaciado. Gratis y sin cuenta." />
     <meta property="og:title" content="Dalbit — Coreano en micro-sesiones" />
-    <meta property="og:description" content="Un sistema personal y local para convertir Hangul en vocabulario útil." />
+    <meta property="og:description" content="Vocabulario coreano para directos y música, con lectura guiada y repaso espaciado." />
     <meta property="og:url" content="https://lkzmini.github.io/dalbit-korean/" />
     <title>Dalbit — Coreano en micro-sesiones</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23a8e6c1'/%3E%3Ccircle cx='43' cy='24' r='24' fill='%23101514'/%3E%3C/svg%3E" />
@@ -17,14 +17,14 @@
     <div class="ambient ambient-two"></div>
     <header class="topbar shell">
       <a class="brand" href="#inicio" aria-label="Dalbit, inicio"><span class="brand-mark" aria-hidden="true"><span></span></span><span>DALBIT <small>달빛</small></span></a>
-      <nav class="topnav" aria-label="Navegación principal"><a href="#progreso">Progreso</a><a href="#vocabulario">Vocabulario</a></nav>
+      <nav class="topnav" aria-label="Navegación principal"><a href="#lectura">Lectura</a><a href="#progreso">Progreso</a><a href="#vocabulario">Vocabulario</a></nav>
       <div class="topbar-meta"><span class="status-dot" aria-hidden="true"></span><span id="todayLabel">Hoy</span></div>
     </header>
 
     <main>
       <section class="hero shell" id="inicio">
         <div class="hero-copy reveal">
-          <p class="eyebrow">COREANO · PRÁCTICA PERSONAL</p>
+          <p class="eyebrow">COREANO · PRÁCTICA DIARIA</p>
           <h1>Volver a avanzar.<br /><em>Sin hacerlo enorme.</em></h1>
           <p class="hero-lead">Una sesión adaptada a lo que necesitás hoy: repaso pendiente, puntos débiles y pocas palabras nuevas.</p>
           <button class="primary-button" id="startButton" type="button"><span>Empezar sesión</span><span class="button-time">HASTA 8</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
@@ -51,9 +51,26 @@
             <div class="prompt-wrap"><p class="korean-prompt" id="quizPrompt" lang="ko"></p><p class="romanization" id="quizRomanization" hidden></p><p class="prompt-hint" id="quizHint"></p></div>
             <div class="answers" id="answers"></div>
             <form class="typing-answer" id="typingForm" hidden><label for="typingInput">Escribí la palabra en Hangul</label><div><input id="typingInput" lang="ko" autocomplete="off" autocapitalize="off" spellcheck="false" /><button type="submit">Comprobar</button></div></form>
-            <div class="feedback" id="feedback" hidden><div><strong id="feedbackTitle"></strong><p id="feedbackText"></p><p class="example" id="feedbackExample" lang="ko"></p></div><button id="nextButton" type="button">Siguiente <span>→</span></button></div>
+            <div class="feedback" id="feedback" hidden><div><strong id="feedbackTitle"></strong><p id="feedbackText"></p><p class="example" id="feedbackExample" lang="ko"></p><a class="forvo-link" id="feedbackForvo" href="#" target="_blank" rel="noopener noreferrer">🔊 Escuchar pronunciación nativa ↗</a></div><button id="nextButton" type="button">Siguiente <span>→</span></button></div>
           </div>
           <div class="result" id="result" hidden><div class="result-ring" id="resultRing"><span id="resultScore">0%</span></div><div><p class="eyebrow">SESIÓN COMPLETADA</p><h3 id="resultTitle">Sesión guardada.</h3><p id="resultText"></p><div class="result-actions"><button class="primary-button compact" id="anotherSession" type="button">Otra micro-sesión</button><button class="text-button" id="closeResult" type="button">Volver al panel</button></div></div></div>
+        </div>
+      </section>
+
+      <section class="read-section shell" id="lectura" aria-labelledby="readTitle">
+        <div class="section-heading"><div><p class="eyebrow">LECTURA</p><h2 id="readTitle">Leer en voz alta.</h2></div><label class="read-unit">Unidad<select id="readUnit"><option value="all">Todas</option></select></label></div>
+        <p class="section-note">Mirá la palabra, leela en voz alta, y recién después revisá la pronunciación. Es práctica libre: no cuenta para el repaso.</p>
+        <div class="read-card">
+          <p class="read-counter" id="readCounter">1 / 60</p>
+          <p class="read-hangul" id="readHangul" lang="ko"></p>
+          <p class="read-roman" id="readRoman" hidden></p>
+          <p class="read-meaning" id="readMeaning" hidden></p>
+          <div class="read-actions">
+            <button class="primary-button compact" id="readReveal" type="button">Ver pronunciación y significado</button>
+            <button class="secondary-button" id="readAudio" type="button">▶ Escuchar</button>
+            <a class="secondary-button" id="readForvo" href="#" target="_blank" rel="noopener noreferrer">🔊 Nativos ↗</a>
+            <button class="text-button" id="readNext" type="button">Siguiente <span>→</span></button>
+          </div>
         </div>
       </section>
 

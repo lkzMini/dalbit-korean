@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { curriculum } from "../curriculum.js";
+import { curriculum, forvoUrl } from "../curriculum.js";
 import { calculateMetrics, calculateStreak } from "../metrics.js";
 import { dateKey, newWordState, reviewWord } from "../review.js";
 import { selectSessionWords } from "../session.js";
@@ -30,6 +30,15 @@ function memoryStorage(initial = {}) {
   };
 }
 
+test("los identificadores son únicos y los ejemplos están completos", () => {
+  assert.equal(new Set(curriculum.map((word) => word.id)).size, curriculum.length);
+  assert.ok(curriculum.every((word) => !word.example || (word.example.ko && word.example.es)));
+});
+
+test("forvoUrl codifica el Hangul para la dirección", () => {
+  assert.equal(forvoUrl("안녕하세요"), "https://forvo.com/word/%EC%95%88%EB%85%95%ED%95%98%EC%84%B8%EC%9A%94/#ko");
+});
+
 test("el currículo contiene seis unidades de diez palabras", () => {
   assert.equal(curriculum.length, 60);
   for (let unit = 1; unit <= 6; unit += 1) {
@@ -40,11 +49,11 @@ test("el currículo contiene seis unidades de diez palabras", () => {
 
 test("prioriza palabras vencidas", () => {
   const words = {
-    "u1-01": { ...newWordState(), level: 2, exposures: 2, nextReview: "2026-09-11" },
-    "u1-02": { ...newWordState(), level: 2, exposures: 2, nextReview: "2026-09-20" }
+    "k1-01": { ...newWordState(), level: 2, exposures: 2, nextReview: "2026-09-11" },
+    "k1-02": { ...newWordState(), level: 2, exposures: 2, nextReview: "2026-09-20" }
   };
   const selected = selectSessionWords(curriculum, progress(words), { size: 3, newLimit: 1, today: "2026-09-12" });
-  assert.equal(selected[0].word.id, "u1-01");
+  assert.equal(selected[0].word.id, "k1-01");
 });
 
 test("incorpora como máximo la cantidad indicada de palabras nuevas cuando hay repasos suficientes", () => {
@@ -86,18 +95,18 @@ test("la sesión nunca contiene palabras duplicadas", () => {
 
 test("una palabra fallada en su primera exposición tiene prioridad sobre palabras nuevas", () => {
   const failed = reviewWord(newWordState(), false, now);
-  const selected = selectSessionWords(curriculum, progress({ "u4-10": failed }), { size: 3, newLimit: 2, today: "2026-09-12" });
-  assert.equal(selected[0].word.id, "u4-10");
+  const selected = selectSessionWords(curriculum, progress({ "k4-10": failed }), { size: 3, newLimit: 2, today: "2026-09-12" });
+  assert.equal(selected[0].word.id, "k4-10");
   assert.equal(selected.filter((item) => item.state.exposures === 0).length, 2);
 });
 
 test("migra dalbit-progress-v1 sin perder totales ni sesiones", () => {
-  const legacy = { seen: ["나", "책"], correct: 11, attempts: 16, sessions: [{ date: "2026-09-11", score: 75, duration: 90 }] };
+  const legacy = { seen: ["안녕하세요", "노래"], correct: 11, attempts: 16, sessions: [{ date: "2026-09-11", score: 75, duration: 90 }] };
   const storage = memoryStorage({ [LEGACY_KEY]: JSON.stringify(legacy) });
   const result = loadProgress(storage, now);
   assert.equal(result.progress.version, 2);
-  assert.equal(result.progress.words["u1-01"].exposures, 1);
-  assert.equal(result.progress.words["u2-02"].level, 1);
+  assert.equal(result.progress.words["k1-01"].exposures, 1);
+  assert.equal(result.progress.words["k3-01"].level, 1);
   assert.deepEqual(result.progress.stats, { correct: 11, attempts: 16 });
   assert.equal(result.progress.sessions.length, 1);
   assert.ok(storage.getItem(STORAGE_KEY));
@@ -121,8 +130,8 @@ test("calcula racha permitiendo que la última actividad sea ayer", () => {
 
 test("calcula métricas recientes y progreso por unidad", () => {
   const state = progress({
-    "u1-01": { ...newWordState(), level: 5, exposures: 6, nextReview: "2026-09-12" },
-    "u1-02": { ...newWordState(), level: 2, exposures: 2, nextReview: "2026-09-20" }
+    "k1-01": { ...newWordState(), level: 5, exposures: 6, nextReview: "2026-09-12" },
+    "k1-02": { ...newWordState(), level: 2, exposures: 2, nextReview: "2026-09-20" }
   });
   state.sessions = [{ date: "2026-09-12", attempts: 8, correct: 6 }];
   const metrics = calculateMetrics(state, curriculum, now);
