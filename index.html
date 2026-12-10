@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101514" />
+    <meta name="theme-color" content="#fff7ec" id="themeColor" />
     <meta name="description" content="Dalbit: vocabulario coreano para entender directos y música, en micro-sesiones diarias con repaso espaciado. Gratis y sin cuenta." />
     <meta property="og:title" content="Dalbit — Coreano en micro-sesiones" />
     <meta property="og:description" content="Vocabulario coreano para directos y música, con lectura guiada y repaso espaciado." />
     <meta property="og:url" content="https://lkzmini.github.io/dalbit-korean/" />
     <title>Dalbit — Coreano en micro-sesiones</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23a8e6c1'/%3E%3Ccircle cx='43' cy='24' r='24' fill='%23101514'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%2335c79a'/%3E%3Ccircle cx='43' cy='24' r='24' fill='%23fff7ec'/%3E%3C/svg%3E" />
+    <script>try{var th=localStorage.getItem("dalbit-theme-v1");if(th==="dark"||th==="light")document.documentElement.dataset.theme=th}catch(e){}</script>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -18,7 +19,7 @@
     <header class="topbar shell">
       <a class="brand" href="#inicio" data-i18n-aria="brand.aria" aria-label="Dalbit, inicio"><span class="brand-mark" aria-hidden="true"><span></span></span><span>DALBIT <small>달빛</small></span></a>
       <nav class="topnav" data-i18n-aria="nav.aria" aria-label="Navegación principal"><a href="#lectura" data-i18n="nav.read">Lectura</a><a href="#teclear" data-i18n="nav.type">Teclear</a><a href="#progreso" data-i18n="nav.progress">Progreso</a><a href="#vocabulario" data-i18n="nav.vocab">Vocabulario</a></nav>
-      <div class="topbar-meta"><button class="lang-button" id="langButton" type="button"></button><span class="status-dot" aria-hidden="true"></span><span id="todayLabel">Hoy</span></div>
+      <div class="topbar-meta"><button class="lang-button" id="langButton" type="button"></button><button class="theme-button" id="themeButton" type="button"></button><span class="status-dot" aria-hidden="true"></span><span id="todayLabel">Hoy</span></div>
     </header>
 
     <main>

@@ -6,6 +6,7 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 
 ## Qué incluye
 
+- **Aspecto:** tema claro y cálido por defecto, con modo oscuro opcional (botón 🌙/☀️); la elección se recuerda.
 - **Español e inglés:** botón ES/EN en la barra superior. Cambia toda la interfaz y el vocabulario (significados, ejemplos, unidades) al instante, incluso en medio de una sesión; la elección se recuerda en el navegador. Sin elección previa, se usa el idioma del navegador.
 
 - **60 palabras en seis unidades:** saludos y cortesía, directos y redes, música y escenario, sentimientos y gustos, tiempo y frecuencia, y conversación.

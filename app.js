@@ -23,7 +23,7 @@ const els = {
   unitFilter: $("#unitFilter"), romanizationToggle: $("#romanizationToggle"), today: $("#todayLabel"),
   resumeNote: $("#resumeNote"), sessionPreview: $("#sessionPreview"), export: $("#exportButton"),
   import: $("#importInput"), reset: $("#resetButton"), toast: $("#toast"),
-  feedbackForvo: $("#feedbackForvo"), langButton: $("#langButton"),
+  feedbackForvo: $("#feedbackForvo"), langButton: $("#langButton"), themeButton: $("#themeButton"),
   readUnit: $("#readUnit"), readHangul: $("#readHangul"), readRoman: $("#readRoman"), readMeaning: $("#readMeaning"),
   readReveal: $("#readReveal"), readAudio: $("#readAudio"), readForvo: $("#readForvo"), readNext: $("#readNext"),
   readCounter: $("#readCounter")
@@ -432,7 +432,24 @@ function fillUnitSelects() {
   }
 }
 
+function currentTheme() { return document.documentElement.dataset.theme === "dark" ? "dark" : "light"; }
+
+function paintTheme() {
+  const dark = currentTheme() === "dark";
+  els.themeButton.textContent = dark ? "☀️" : "🌙";
+  els.themeButton.setAttribute("aria-label", t(dark ? "theme.toLight" : "theme.toDark"));
+  $("#themeColor")?.setAttribute("content", dark ? "#101514" : "#fff7ec");
+}
+
+els.themeButton.addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("dalbit-theme-v1", next); } catch { /* storage unavailable */ }
+  paintTheme();
+});
+
 function applyLanguage() {
+  paintTheme();
   applyStatic();
   fillUnitSelects();
   els.langButton.textContent = t("lang.button");
