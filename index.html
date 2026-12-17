@@ -18,7 +18,7 @@
     <div class="ambient ambient-two"></div>
     <header class="topbar shell">
       <a class="brand" href="#inicio" data-i18n-aria="brand.aria" aria-label="Dalbit, inicio"><span class="brand-mark" aria-hidden="true"><span></span></span><span>DALBIT <small>달빛</small></span></a>
-      <nav class="topnav" data-i18n-aria="nav.aria" aria-label="Navegación principal"><a href="#lectura" data-i18n="nav.read">Lectura</a><a href="#teclear" data-i18n="nav.type">Teclear</a><a href="#progreso" data-i18n="nav.progress">Progreso</a><a href="#vocabulario" data-i18n="nav.vocab">Vocabulario</a></nav>
+      <nav class="topnav" data-i18n-aria="nav.aria" aria-label="Navegación principal"><a href="#alfabeto" data-i18n="nav.alpha">Alfabeto</a><a href="#lectura" data-i18n="nav.read">Lectura</a><a href="#teclear" data-i18n="nav.type">Teclear</a><a href="#progreso" data-i18n="nav.progress">Progreso</a><a href="#vocabulario" data-i18n="nav.vocab">Vocabulario</a></nav>
       <div class="topbar-meta"><button class="lang-button" id="langButton" type="button"></button><button class="theme-button" id="themeButton" type="button"></button><span class="status-dot" aria-hidden="true"></span><span id="todayLabel">Hoy</span></div>
     </header>
 
@@ -30,6 +30,7 @@
           <p class="hero-lead" data-i18n="hero.lead">Una sesión adaptada a lo que necesitás hoy: repaso pendiente, puntos débiles y pocas palabras nuevas.</p>
           <button class="primary-button" id="startButton" type="button"><span>Empezar sesión</span><span class="button-time" data-i18n="hero.time">HASTA 8</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
           <p class="resume-note" id="resumeNote">Preparando tu próxima micro-sesión…</p>
+          <p class="first-steps"><a href="#alfabeto" data-i18n="hero.first">¿Primera vez con el hangul? Empezá por el alfabeto →</a></p>
         </div>
         <aside class="dashboard-card reveal delay-one" data-i18n-aria="dash.aria" aria-label="Resumen de progreso">
           <div class="card-head"><span data-i18n="dash.title">ESTADO DE APRENDIZAJE</span><span class="live-pill"><i></i> <span data-i18n="dash.local">LOCAL</span></span></div>
@@ -40,6 +41,63 @@
           <div class="weekly" data-i18n-aria="weekly.aria" aria-label="Actividad de los últimos siete días"><div class="week-labels" id="weekLabels"></div><div class="week-bars" id="weekBars"></div></div>
           <p class="streak-line"><strong id="streakValue">0</strong> <span data-i18n="streak.line">días de ritmo actual</span></p>
         </aside>
+      </section>
+
+      <section class="alpha-section shell" id="alfabeto" aria-labelledby="alphaTitle">
+        <div class="section-heading"><div><p class="eyebrow" data-i18n="alpha.eyebrow">PRIMEROS PASOS</p><h2 id="alphaTitle" data-i18n="alpha.h2">El alfabeto, desde cero.</h2></div><p class="section-note" data-i18n="alpha.note">El hangul tiene 24 letras básicas: 14 consonantes y 10 vocales. Se escriben agrupadas en bloques, uno por sílaba, y cada letra suena casi siempre igual.</p></div>
+
+        <ol class="alpha-path" data-i18n-aria="alpha.pathAria" aria-label="Ruta de primeros pasos">
+          <li><a href="#alfaLetras"><span>1</span><strong data-i18n="alpha.p1.t">Conocé las letras</strong><small data-i18n="alpha.p1.d">Tocá cada una para ver cómo suena.</small></a></li>
+          <li><a href="#alfaSilabas"><span>2</span><strong data-i18n="alpha.p2.t">Armá sílabas</strong><small data-i18n="alpha.p2.d">Consonante + vocal = un bloque.</small></a></li>
+          <li><a href="#alfaQuiz"><span>3</span><strong data-i18n="alpha.p3.t">Reconocelas</strong><small data-i18n="alpha.p3.d">Un mini-juego de letra y sonido.</small></a></li>
+          <li><a href="#alfaEscribir"><span>4</span><strong data-i18n="alpha.p4.t">Escribilas</strong><small data-i18n="alpha.p4.d">Ubicalas en el teclado coreano.</small></a></li>
+        </ol>
+
+        <div class="alpha-block" id="alfaLetras">
+          <div class="alpha-tabs" id="alphaTabs" role="group" data-i18n-aria="alpha.tabsAria" aria-label="Grupos de letras">
+            <button type="button" data-group="vowels" aria-pressed="true">Vocales</button><button type="button" data-group="consonants" aria-pressed="false">Consonantes</button><button type="button" data-group="tense" aria-pressed="false">Consonantes tensas</button><button type="button" data-group="combined" aria-pressed="false">Vocales combinadas</button>
+          </div>
+          <p class="section-note alpha-blurb" id="alphaBlurb"></p>
+          <div class="alpha-layout"><div class="alpha-grid" id="alphaGrid"></div><aside class="alpha-detail" id="alphaDetail" aria-live="polite"></aside></div>
+        </div>
+
+        <div class="alpha-block alpha-builder" id="alfaSilabas">
+          <h3 data-i18n="alpha.build.h3">Armá una sílaba</h3>
+          <p class="section-note" data-i18n="alpha.build.note">Cada sílaba es un bloque cuadrado. Probá ㅁ + ㅏ = 마, y después sumá una consonante final abajo para formar 만.</p>
+          <div class="alpha-builder-grid">
+            <div class="alpha-controls">
+              <label><span data-i18n="alpha.build.initial">Consonante</span><select id="buildInitial" lang="ko"></select></label>
+              <label><span data-i18n="alpha.build.vowel">Vocal</span><select id="buildVowel" lang="ko"></select></label>
+              <label><span data-i18n="alpha.build.final">Consonante final (opcional)</span><select id="buildFinal" lang="ko"></select></label>
+            </div>
+            <div class="alpha-built" aria-live="polite"><p class="alpha-built-text" id="builtText" lang="ko"></p><p class="alpha-rom" id="builtRom"></p><p class="alpha-muted" id="builtNote"></p></div>
+          </div>
+        </div>
+
+        <div class="alpha-block alpha-quiz" id="alfaQuiz">
+          <h3 data-i18n="alpha.quiz.h3">¿Cómo suena?</h3>
+          <div class="type-controls">
+            <label><span data-i18n="alpha.quiz.group">Letras</span><select id="quizPool"><option value="basic" data-i18n="alpha.quiz.g.basic">Básicas (24)</option><option value="vowels" data-i18n="alpha.quiz.g.vowels">Solo vocales (10)</option><option value="consonants" data-i18n="alpha.quiz.g.consonants">Solo consonantes (14)</option><option value="all" data-i18n="alpha.quiz.g.all">Todas (40)</option></select></label>
+            <button class="primary-button compact" id="quizStart" type="button" data-i18n="alpha.quiz.start">Empezar ronda</button>
+          </div>
+          <div class="alpha-quiz-stage" id="quizStage" hidden>
+            <p class="read-counter" id="quizCounter"></p>
+            <p class="alpha-quiz-letter" id="quizLetter" lang="ko"></p>
+            <button class="secondary-button" id="quizPlay" type="button" data-i18n="alpha.play">▶ Escuchar</button>
+            <div class="answers" id="quizAnswers"></div>
+            <div class="feedback" id="quizFeedback" hidden><div><strong id="quizFeedbackTitle"></strong><p id="quizFeedbackText"></p></div><button id="quizNext" type="button"><span id="quizNextLabel">Siguiente</span> <span>→</span></button></div>
+          </div>
+          <div class="alpha-quiz-stage" id="quizResult" hidden><p class="alpha-quiz-score" id="quizResultText"></p><p class="alpha-muted" id="quizReview" lang="ko"></p><button class="primary-button compact" id="quizAgain" type="button" data-i18n="alpha.quiz.again">Otra ronda</button></div>
+        </div>
+
+        <div class="alpha-block alpha-cta" id="alfaEscribir">
+          <h3 data-i18n="alpha.cta.h3">Cuando las reconozcas</h3>
+          <div class="read-actions">
+            <button class="secondary-button" id="alphaTypeVowels" type="button" data-i18n="alpha.cta.vowels">Escribir vocales en Teclear</button>
+            <button class="secondary-button" id="alphaTypeConsonants" type="button" data-i18n="alpha.cta.consonants">Escribir consonantes en Teclear</button>
+            <a class="primary-button compact" href="#sesion" data-i18n="alpha.cta.vocab">Pasar al vocabulario</a>
+          </div>
+        </div>
       </section>
 
       <section class="lesson-shell shell" id="sesion" aria-live="polite">

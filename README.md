@@ -1,6 +1,6 @@
 # Dalbit — coreano para directos y música
 
-Práctica diaria y gratuita de vocabulario coreano, pensada para quien ya conoce el Hangul básico y quiere entender transmisiones en vivo, canciones y redes. Sin cuenta, sin instalación y sin servidor: el progreso queda en tu navegador.
+Práctica diaria y gratuita de vocabulario coreano, pensada tanto para quien empieza desde cero con el Hangul como para quien quiere entender transmisiones en vivo, canciones y redes. Sin cuenta, sin instalación y sin servidor: el progreso queda en tu navegador.
 
 Producción: <https://lkzmini.github.io/dalbit-korean/>
 
@@ -9,6 +9,7 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 - **Aspecto:** tema claro y cálido por defecto, con modo oscuro opcional (botón 🌙/☀️); la elección se recuerda.
 - **Español e inglés:** botón ES/EN en la barra superior. Cambia toda la interfaz y el vocabulario (significados, ejemplos, unidades) al instante, incluso en medio de una sesión; la elección se recuerda en el navegador. Sin elección previa, se usa el idioma del navegador.
 
+- **Primeros pasos (alfabeto):** sección para empezar desde cero. Las 40 letras del hangul en cuatro grupos (vocales, consonantes, consonantes tensas y vocales combinadas) con romanización, cómo suenan, una palabra de ejemplo del vocabulario y sonido (voz del navegador); un armador de sílabas (consonante + vocal + final opcional, con la posición de la vocal); un quiz de reconocimiento letra → sonido y atajos para practicarlas en Teclear. Los datos están en `alphabet-data.js` (con tests) y la interfaz en `alphabet.js`.
 - **60 palabras en seis unidades:** saludos y cortesía, directos y redes, música y escenario, sentimientos y gustos, tiempo y frecuencia, y conversación.
 - **Sesiones cortas:** hasta 8 ejercicios con un máximo de dos palabras nuevas; repaso espaciado (niveles 0–5, intervalos de 1, 3, 7, 14 y 30 días).
 - **Lectura:** modo libre para leer en voz alta una palabra y revisar después su romanización, significado y pronunciación. No cuenta para el repaso.
@@ -36,7 +37,7 @@ Producción: <https://lkzmini.github.io/dalbit-korean/>
 
 ## Alcance
 
-Es una herramienta de práctica, no un curso completo. Las palabras están en forma cortés (`-요`) o de diccionario según corresponda, y la gramática todavía no se enseña de forma explícita.
+Es una herramienta de práctica, no un curso completo. El alfabeto se enseña en la sección de primeros pasos; las letras todavía no tienen grabaciones propias (usan la voz coreana del navegador si existe). Las palabras están en forma cortés (`-요`) o de diccionario según corresponda, y la gramática todavía no se enseña de forma explícita.
 
 El proyecto anterior de escritura de Hangul (`dalbit`) quedó archivado; su entrenador de escritura vive ahora en la sección Teclear de esta aplicación.
 

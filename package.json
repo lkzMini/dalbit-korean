@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check curriculum.js && node --check review.js && node --check session.js && node --check storage.js && node --check metrics.js && node --check keyboard.js && node --check typing.js && node --check i18n.js && node --check audio.js && node --check translations.js"
+    "check": "node --check app.js && node --check curriculum.js && node --check review.js && node --check session.js && node --check storage.js && node --check metrics.js && node --check keyboard.js && node --check typing.js && node --check i18n.js && node --check audio.js && node --check translations.js && node --check alphabet-data.js && node --check alphabet.js"
   }
 }

@@ -394,3 +394,56 @@ h1 em { color: var(--coral); font-weight: 800; }
 .play-word { min-width: 36px; min-height: 30px; margin-top: 10px; margin-right: 10px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 800 12px var(--sans); cursor: pointer; }
 .play-word:hover, .play-word:focus-visible { border-color: var(--mint); }
 .play-example { margin-right: 0; padding: 0 14px; }
+
+/* Primeros pasos: alfabeto */
+.alpha-section { padding-block: 105px; border-top: 1px dashed var(--line); }
+.first-steps { margin: 14px 0 0; font-size: 14px; }
+.first-steps a { color: var(--eyebrow); font-weight: 800; text-decoration: none; border-bottom: 2px solid currentColor; }
+.alpha-path { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.alpha-path a { display: grid; gap: 4px; height: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); color: var(--ink); text-decoration: none; box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+.alpha-path a:hover, .alpha-path a:focus-visible { transform: translateY(-2px); border-color: var(--mint); }
+.alpha-path span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--on-mint); font-weight: 800; font-size: 13px; }
+.alpha-path small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.alpha-block { margin-top: 44px; scroll-margin-top: 90px; }
+.alpha-block h3 { margin: 0 0 8px; font-size: 22px; }
+.alpha-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.alpha-tabs button { min-height: 40px; padding: 0 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 800 12px var(--sans); cursor: pointer; }
+.alpha-tabs button[aria-pressed="true"] { border-color: var(--mint); background: rgb(var(--mint-rgb) / .16); }
+.alpha-blurb { max-width: 680px; margin: 16px 0 0; }
+.alpha-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.alpha-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 10px; }
+.alpha-card { display: grid; gap: 2px; place-items: center; padding: 14px 6px; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--ink); cursor: pointer; box-shadow: 0 3px 0 var(--line); transition: transform .12s, border-color .12s; }
+.alpha-card:hover { transform: translateY(-2px); border-color: var(--mint); }
+.alpha-card[aria-pressed="true"] { border-color: var(--mint); background: rgb(var(--mint-rgb) / .16); }
+.alpha-card strong { font: 500 38px "Noto Sans KR", sans-serif; }
+.alpha-card span { color: var(--muted); font: 700 12px var(--sans); }
+.alpha-detail { padding: 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); box-shadow: var(--shadow); position: sticky; top: 90px; }
+.alpha-detail-head { display: flex; align-items: center; gap: 18px; }
+.alpha-big { margin: 0; font: 500 80px/1 "Noto Sans KR", sans-serif; }
+.alpha-kind { margin: 0; color: var(--eyebrow); font: 800 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.alpha-rom { margin: 4px 0 0; color: var(--amber); font: 800 20px var(--sans); }
+.alpha-label { margin: 18px 0 4px; color: var(--muted); font: 800 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.alpha-tip { margin: 0 0 12px; line-height: 1.55; font-size: 15px; }
+.alpha-word { margin: 0; font: 500 34px "Noto Sans KR", sans-serif; }
+.alpha-word mark { background: rgb(var(--amber-rgb) / .3); color: inherit; border-radius: 6px; padding: 0 3px; }
+.alpha-muted { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.alpha-builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; align-items: stretch; }
+.alpha-controls { display: grid; gap: 12px; align-content: start; }
+.alpha-controls label { display: grid; gap: 6px; font-size: 12px; color: var(--soft); }
+.alpha-controls select { min-height: 45px; font-size: 18px; border: 1px solid var(--line); }
+.alpha-built { padding: 22px; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); text-align: center; box-shadow: var(--shadow); }
+.alpha-built-text { margin: 0; font: 500 clamp(80px, 14vw, 120px)/1.1 "Noto Sans KR", sans-serif; }
+.alpha-quiz-stage { margin-top: 14px; padding: 26px 20px; border: 1px solid var(--line); border-radius: 24px; background: var(--panel); text-align: center; box-shadow: var(--shadow); }
+.alpha-quiz-letter { margin: 6px 0 10px; font: 500 clamp(70px, 12vw, 110px)/1.1 "Noto Sans KR", sans-serif; }
+.alpha-quiz-stage .answers { margin-top: 18px; }
+.alpha-quiz-score { margin: 0 0 6px; font: 800 24px var(--sans); }
+.alpha-quiz-stage .primary-button { margin-top: 14px; }
+.alpha-cta .read-actions { justify-content: flex-start; }
+@media (max-width: 900px) {
+  .alpha-path { grid-template-columns: repeat(2, 1fr); }
+  .alpha-layout, .alpha-builder-grid { grid-template-columns: 1fr; }
+  .alpha-detail { position: static; }
+}
+@media (max-width: 640px) { .topnav { display: none; } }
+@media (max-width: 420px) { .alpha-path { grid-template-columns: 1fr; } }
+.alpha-cta a.primary-button { text-decoration: none; }

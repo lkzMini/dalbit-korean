@@ -3,6 +3,7 @@ import { calculateMetrics } from "./metrics.js";
 import { dateKey, getWordState, reviewWord } from "./review.js";
 import { buildExercise, selectSessionWords } from "./session.js";
 import "./typing.js";
+import { initAlphabet } from "./alphabet.js";
 import { audioUrl, hasExampleAudio, hasWordAudio, loadManifest, playAudio, stopAudio } from "./audio.js";
 import { applyStatic, getLang, onLangChange, setLang, t } from "./i18n.js";
 import { importProgress, loadProgress, resetProgress, saveProgress } from "./storage.js";
@@ -504,6 +505,7 @@ function applyLanguage() {
 els.langButton.addEventListener("click", () => setLang(getLang() === "es" ? "en" : "es"));
 onLangChange(applyLanguage);
 applyLanguage();
+initAlphabet({ speak: (text) => speakText(text, t("voice.missingRead")) });
 loadManifest().then(() => { renderVocabulary(); updateSessionPreview(); });
 
 updateDashboard();

@@ -218,3 +218,71 @@ test("audio library paths and manifest parsing", () => {
   assert.deepEqual([...manifest.examples], ["k1-01"]);
   assert.equal(parseManifest(null).words.size, 0);
 });
+
+// ---------- Alphabet ("Primeros pasos") ----------
+import { BUILDER_FINALS, BUILDER_INITIALS, BUILDER_VOWELS, buildQuiz, buildSyllable, decompose, letters, lettersByGroup, syllableContains, vowelLayout } from "../alphabet-data.js";
+import { curriculumById } from "../curriculum.js";
+import { INITIALS, VOWELS } from "../keyboard.js";
+
+test("el alfabeto cubre las 19 consonantes y las 21 vocales del hangul, sin repetir", () => {
+  const jamo = letters.map((letter) => letter.jamo);
+  assert.equal(new Set(jamo).size, jamo.length);
+  assert.equal(lettersByGroup("vowels").length, 10);
+  assert.equal(lettersByGroup("consonants").length, 14);
+  assert.equal(lettersByGroup("tense").length, 5);
+  assert.equal(lettersByGroup("combined").length, 11);
+  for (const consonant of INITIALS) assert.ok(jamo.includes(consonant), consonant);
+  for (const vowel of VOWELS) assert.ok(jamo.includes(vowel), vowel);
+});
+
+test("cada letra tiene romanización, explicación en ES y EN y una sílaba de muestra", () => {
+  const roms = letters.map((letter) => letter.rom);
+  assert.equal(new Set(roms).size, roms.length, "las romanizaciones deben ser únicas para que las opciones del quiz no se repitan");
+  for (const letter of letters) {
+    assert.ok(letter.tip.es && letter.tip.en, letter.jamo);
+    assert.equal(letter.sample.length, 1, letter.jamo);
+    assert.ok(syllableContains(letter.sample, letter.jamo) || letter.jamo === "ㅇ", letter.jamo);
+  }
+});
+
+test("las palabras de ejemplo existen en el vocabulario y contienen la letra", () => {
+  for (const letter of letters.filter((item) => item.example)) {
+    const word = curriculumById.get(letter.example);
+    assert.ok(word, `${letter.jamo}: ${letter.example}`);
+    assert.ok([...word.hangul].some((char) => syllableContains(char, letter.jamo)), `${letter.jamo} en ${word.hangul}`);
+  }
+});
+
+test("decompose y la posición de la vocal en la sílaba", () => {
+  assert.deepEqual(decompose("한"), { lead: "ㅎ", vowel: "ㅏ", tail: "ㄴ" });
+  assert.equal(decompose("a"), null);
+  assert.equal(vowelLayout("ㅏ"), "right");
+  assert.equal(vowelLayout("ㅗ"), "below");
+  assert.equal(vowelLayout("ㅘ"), "wrap");
+});
+
+test("el armador de sílabas compone y romaniza", () => {
+  assert.deepEqual(buildSyllable("ㅁ", "ㅏ"), { text: "마", rom: "ma", layout: "right" });
+  assert.deepEqual(buildSyllable("ㅁ", "ㅏ", "ㄴ"), { text: "만", rom: "man", layout: "right" });
+  assert.equal(buildSyllable("ㅇ", "ㅓ", "ㅇ").rom, "eong");
+  assert.equal(buildSyllable("ㅎ", "ㅘ").text, "화");
+  for (const initial of BUILDER_INITIALS) for (const vowel of BUILDER_VOWELS) {
+    for (const final of ["", ...BUILDER_FINALS]) assert.equal(buildSyllable(initial, vowel, final).text.length, 1);
+  }
+});
+
+test("el quiz arma preguntas con cuatro opciones únicas y la respuesta correcta", () => {
+  for (const pool of ["basic", "vowels", "consonants", "all"]) {
+    const questions = buildQuiz(pool, 8);
+    assert.equal(questions.length, 8, pool);
+    for (const question of questions) {
+      assert.equal(question.options.length, 4, pool);
+      assert.equal(new Set(question.options).size, 4, pool);
+      assert.ok(question.options.includes(question.answer));
+      assert.equal(question.answer, question.letter.rom);
+    }
+  }
+  const vowelsOnly = buildQuiz("vowels", 10);
+  assert.ok(vowelsOnly.every((question) => question.letter.group === "vowels"));
+  assert.equal(new Set(vowelsOnly.map((question) => question.letter.jamo)).size, 10);
+});
